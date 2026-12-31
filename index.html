@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bonne année 2027</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: Georgia, serif;
+    color: #fff;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    overflow: hidden;
+  }
+  .carte { position: relative; z-index: 2; padding: 20px; max-width: 700px; }
+  h1 { font-size: clamp(2.2rem, 8vw, 4.5rem); color: #ffd700; margin-bottom: 10px; }
+  h2 { font-size: clamp(1.2rem, 4vw, 2rem); font-weight: normal; margin-bottom: 25px; }
+  p { font-size: clamp(1rem, 3vw, 1.3rem); line-height: 1.6; margin-bottom: 30px; }
+  #compte { display: flex; gap: 12px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+  .bloc { background: rgba(255,255,255,0.12); border-radius: 10px; padding: 12px 16px; min-width: 70px; }
+  .bloc span { display: block; font-size: 1.8rem; color: #ffd700; font-weight: bold; }
+  .bloc small { font-size: 0.8rem; }
+  button {
+    background: #ffd700; color: #222; border: none;
+    padding: 12px 28px; font-size: 1.1rem; border-radius: 30px; cursor: pointer;
+  }
+  canvas { position: fixed; top: 0; left: 0; z-index: 1; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="feu"></canvas>
+
+<div class="carte">
+  <h1>Bonne année 2027 !</h1>
+  <h2>Que cette nouvelle année vous apporte la joie, la santé et la réussite.</h2>
+  <p>Merci pour votre confiance et votre soutien. Que tous vos projets se réalisent cette année.</p>
+
+  <div id="compte"></div>
+
+  <button onclick="lancer()">Faire la fête 🎉</button>
+</div>
+
+<script>
+// Compte à rebours jusqu'au 1er janvier 2027
+const cible = new Date("2027-01-01T00:00:00");
+const compte = document.getElementById("compte");
+
+function majCompte() {
+  const reste = cible - new Date();
+  if (reste <= 0) {
+    compte.innerHTML = "<h2>🎆 Bonne année ! 🎆</h2>";
+    return;
+  }
+  const j = Math.floor(reste / 86400000);
+  const h = Math.floor(reste / 3600000) % 24;
+  const m = Math.floor(reste / 60000) % 60;
+  const s = Math.floor(reste / 1000) % 60;
+  compte.innerHTML =
+    '<div class="bloc"><span>' + j + '</span><small>jours</small></div>' +
+    '<div class="bloc"><span>' + h + '</span><small>heures</small></div>' +
+    '<div class="bloc"><span>' + m + '</span><small>minutes</small></div>' +
+    '<div class="bloc"><span>' + s + '</span><small>secondes</small></div>';
+}
+majCompte();
+setInterval(majCompte, 1000);
+
+// Confettis
+const canvas = document.getElementById("feu");
+const ctx = canvas.getContext("2d");
+function taille() { canvas.width = innerWidth; canvas.height = innerHeight; }
+taille();
+addEventListener("resize", taille);
+
+const couleurs = ["#ffd700", "#ff4d6d", "#4dd2ff", "#7CFC00", "#ff9f1c", "#ffffff"];
+let confettis = [];
+
+function lancer() {
+  for (let i = 0; i < 150; i++) {
+    confettis.push({
+      x: Math.random() * canvas.width,
+      y: -20,
+      vx: (Math.random() - 0.5) * 4,
+      vy: Math.random() * 4 + 2,
+      t: Math.random() * 8 + 4,
+      c: couleurs[Math.floor(Math.random() * couleurs.length)]
+    });
+  }
+}
+
+function animer() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  confettis.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    ctx.fillStyle = p.c;
+    ctx.fillRect(p.x, p.y, p.t, p.t);
+  });
+  confettis = confettis.filter(p => p.y < canvas.height + 20);
+  requestAnimationFrame(animer);
+}
+animer();
+lancer();
+</script>
+</body>
+</html>
